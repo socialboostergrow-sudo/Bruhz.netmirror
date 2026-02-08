@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NetMirror Clone</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Netflix+Sans:wght@400;500;700&amp;family=Inter:wght@400;500;600&amp;display=swap');
+        
+        :root {
+            --net-red: #e50914;
+        }
+        
+        .tail-container {
+            font-family: 'Inter', system_ui, sans-serif;
+        }
+        
+        .logo-font {
+            font-family: 'Netflix Sans', sans-serif;
+        }
+
+        .hero-bg {
+            background-image: linear-gradient(to right, rgba(0, 0, 0, 0.85) 30%, rgba(0, 0, 0, 0.4) 65%, rgba(0, 0, 0, 0.85) 100%), 
+                              url('https://picsum.photos/id/1015/1920/1080');
+            background-size: cover;
+            background-position: center 30%;
+        }
+
+        .card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .card:hover {
+            transform: scale(1.08) translateY(-8px);
+            z-index: 10;
+        }
+        
+        .card-img {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .card:hover .card-img {
+            filter: brightness(1.15);
+        }
+
+        .scroll-row {
+            scrollbar-width: none;
+        }
+        
+        .scroll-row::-webkit-scrollbar {
+            display: none;
+        }
+
+        .nav-link {
+            position: relative;
+        }
+        
+        .nav-link:after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -2px;
+            left: 0;
+            background-color: #e50914;
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover:after {
+            width: 100%;
+        }
+
+        .modal-content {
+            animation: modalPop 0.3s ease forwards;
+        }
+        
+        @keyframes modalPop {
+            0% {
+                opacity: 0;
+                transform: scale(0.8) translateY(40px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .hero-title {
+            font-size: 3.5rem;
+            line-height: 1;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+        }
+
+        .poster-container {
+            position: relative;
+        }
+        
+        .poster-container::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, transparent 60%, rgba(0, 0, 0, 0.7));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .card:hover .poster-container::after {
+            opacity: 1;
+        }
+
+        .top-10-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: rgba(229, 9, 20, 0.95);
+            color: white;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 2px;
+            letter-spacing: 0.5px;
+        }
+    </style>
+</head>
+<body class="tail-container bg-zinc-950 text-white overflow-x-hidden">
+    <!-- NAVBAR -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-black/70 backdrop-blur-md border-b border-white/10">
+        <div class="max-w-screen-2xl mx-auto px-8 py-4 flex items-center justify-between">
+            <!-- LEFT SIDE -->
+            <div class="flex items-center gap-x-8">
+                <!-- Logo -->
+                <div onclick="window.location.reload()" 
+                     class="flex items-center gap-x-1 cursor-pointer">
+                    <div class="w-8 h-8 bg-red-600 rounded flex items-center justify-center">
+                        <span class="text-white text-xl font-bold logo-font tracking-tighter">N</span>
+                    </div>
+                    <div>
+                        <span class="logo-font text-3xl font-bold tracking-tighter text-white">Net</span>
+                        <span class="logo-font text-3xl font-bold tracking-tighter text-red-600">Mirror</span>
+                    </div>
+                </div>
+
+                <!-- Menu -->
+                <div class="hidden md:flex items-center gap-x-6 text-sm font-medium">
+                    <a onclick="switchTab(0)" id="tab-0" 
+                       class="nav-link text-white cursor-pointer">Home</a>
+                    <a onclick="switchTab(1)" id="tab-1" 
+                       class="nav-link text-zinc-400 hover:text-white cursor-pointer">TV Shows</a>
+                    <a onclick="switchTab(2)" id="tab-2" 
+                       class="nav-link text-zinc-400 hover:text-white cursor-pointer">Movies</a>
+                    <a onclick="switchTab(3)" id="tab-3" 
+                       class="nav-link text-zinc-400 hover:text-white cursor-pointer">New &amp; Popular</a>
+                    <a onclick="switchTab(4)" id="tab-4" 
+                       class="nav-link text-zinc-400 hover:text-white cursor-pointer">My List</a>
+                </div>
+            </div>
+
+            <!-- RIGHT SIDE -->
+            <div class="flex items-center gap-x-5">
+                <!-- Search -->
+                <div onclick="toggleSearch()" 
+                     class="flex items-center cursor-pointer hover:text-red-500 transition-colors">
+                    <i class="fa-solid fa-magnifying-glass text-xl"></i>
+                </div>
+                
+                <!-- Kids -->
+                <div class="hidden lg:block text-sm font-medium cursor-pointer hover:text-red-500 transition-colors">Kids</div>
+                
+                <!-- Bell -->
+                <div class="relative cursor-pointer hover:text-red-500 transition-colors">
+                    <i class="fa-solid fa-bell text-xl"></i>
+                    <div class="absolute -top-1 -right-1 w-4 h-4 bg-red-600 rounded-full flex items-center justify-center">
+                        <span class="text-[10px] font-bold">3</span>
+                    </div>
+                </div>
+                
+                <!-- Profile -->
+                <div onclick="toggleProfileMenu()" 
+                     class="flex items-center gap-x-2 cursor-pointer">
+                    <div class="w-8 h-8 bg-zinc-700 rounded overflow-hidden border border-white/30">
+                        <img src="https://picsum.photos/id/64/128/128" alt="Profile" 
+                             class="w-full h-full object-cover">
+                    </div>
+                    <i class="fa-solid fa-caret-down text-sm"></i>
+                </div>
+            </div>
+        </div>
+        
+        <!-- MOBILE MENU -->
+        <div class="md:hidden bg-zinc-900 px-6 py-3 flex items-center gap-x-6 text-sm border-t border-white/10">
+            <a onclick="switchTab(0)" class="text-white">Home</a>
+            <a onclick="switchTab(1)" class="text-zinc-400">TV</a>
+            <a onclick="switchTab(2)" class="text-zinc-400">Movies</a>
+        </div>
+    </nav>
+
+    <!-- SEARCH OVERLAY -->
+    <div id="search-overlay" 
+         onclick="if(event.target.id === 'search-overlay') toggleSearch()" 
+         class="hidden fixed inset-0 bg-black/80 z-[9999] flex items-start justify-center pt-20">
+        <div onclick="event.stopImmediatePropagation()" 
+             class="w-full max-w-2xl mx-4 bg-zinc-900 rounded-2xl overflow-hidden shadow-2xl">
+            <!-- search header -->
+            <div class="px-6 py-5 border-b border-white/10 flex items-center gap-x-3">
+                <i class="fa-solid fa-magnifying-glass text-zinc-400"></i>
+                <input id="search-input" 
+                       onkeyup="handleSearch(event)"
+                       type="text" 
+                       placeholder="Search titles, people..." 
+                       class="flex-1 bg-transparent outline-none text-lg placeholder:text-zinc-400">
+                <button onclick="toggleSearch()" 
+                        class="text-xs uppercase tracking-widest px-4 py-2 bg-white/10 hover:bg-white/20 rounded-full">
+                    ESC
+                </button>
+            </div>
+            
+            <!-- search results -->
+            <div id="search-results" class="max-h-[420px] overflow-auto p-4">
+                <!-- populated by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- HERO -->
+    <header id="hero" 
+            class="hero-bg h-screen relative flex items-center">
+        <!-- top fade -->
+        <div class="absolute top-0 left-0 right-0 h-40 bg-gradient-to-b from-black to-transparent"></div>
+        
+        <div class="max-w-screen-2xl mx-auto px-8 md:px-14 relative z-10 mt-16">
+            <div class="max-w-lg">
+                <!-- badge -->
+                <div class="inline-flex items-center gap-x-2 bg-white/10 backdrop-blur px-4 py-1 rounded-full text-xs tracking-widest mb-6">
+                    <div class="w-2 h-2 bg-red-600 rounded-full animate-pulse"></div>
+                    <span class="font-medium">NOW STREAMING</span>
+                </div>
+                
+                <!-- title -->
+                <h1 id="hero-title" 
+                    class="hero-title text-6xl md:text-7xl font-bold tracking-tighter leading-none mb-3">
+                    DUNE: PART TWO
+                </h1>
+                
+                <!-- meta -->
+                <div class="flex items-center gap-x-4 text-sm mb-6">
+                    <div class="flex items-center gap-x-1">
+                        <span class="text-emerald-400 font-semibold">98%</span>
+                        <span class="text-white/70">Match</span>
+                    </div>
+                    <div class="px-3 py-0.5 text-xs border border-white/40 rounded">2024</div>
+                    <div class="px-2 py-0.5 text-xs bg-white/30 rounded">PG-13</div>
+                    <div class="flex items-center gap-x-1 text-xs">
+                        <span class="font-mono">2h 46m</span>
+                    </div>
+                </div>
+                
+                <!-- description -->
+                <p id="hero-desc" class="text-lg text-white/80 max-w-xs mb-8">
+                    Paul Atreides unites with Chani and the Fremen while seeking revenge against his enemies. 
+                    A mythic journey unfolds as war comes to the entire universe.
+                </p>
+                
+                <!-- buttons -->
+                <div class="flex items-center gap-x-4">
+                    <button onclick="playFeatured()" 
+                            class="flex items-center gap-x-3 bg-white hover:bg-white/90 transition-all text-black font-semibold px-8 py-4 rounded-md text-lg">
+                        <i class="fa-solid fa-play"></i>
+                        <span>Play</span>
+                    </button>
+                    
+                    <button onclick="showMoreInfo()" 
+                            class="flex items-center gap-x-3 bg-white/20 hover:bg-white/30 backdrop-blur transition-all font-semibold px-8 py-4 rounded-md text-lg">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <span>More Info</span>
+                    </button>
+                </div>
+                
+                <!-- genres -->
+                <div class="mt-16 flex items-center gap-x-8 text-xs">
+                    <div class="flex items-center gap-x-2">
+                        <i class="fa-solid fa-film text-red-500"></i>
+                        <span class="font-medium">Sci-Fi • Action</span>
+                    </div>
+                    <div>4K • Dolby Vision</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- bottom gradient -->
+        <div class="absolute bottom-0 left-0 right-0 h-80 bg-gradient-to-t from-zinc-950 to-transparent"></div>
+        
+        <!-- right info -->
+        <div class="hidden xl:flex absolute bottom-12 right-12 bg-black/60 backdrop-blur-md px-5 py-3 rounded-3xl items-center gap-x-5 border border-white/10">
+            <div class="text-right">
+                <div class="text-xs text-white/50">Featured in</div>
+                <div class="text-sm font-semibold">TOP 10 TODAY</div>
+            </div>
+            <div class="w-px h-8 bg-white/20"></div>
+            <div class="flex -space-x-4">
+                <div class="w-7 h-7 bg-zinc-800 border-2 border-zinc-900 rounded-2xl overflow-hidden">
+                    <img src="https://picsum.photos/id/201/64/64" class="w-full h-full object-cover">
+                </div>
+                <div class="w-7 h-7 bg-zinc-800 border-2 border-zinc-900 rounded-2xl overflow-hidden">
+                    <img src="https://picsum.photos/id/29/64/64" class="w-full h-full object-cover">
+                </div>
+            </div>
+        </div>
+        
+        <!-- scroll indicator -->
+        <div onclick="document.getElementById('content-start').scrollIntoView({behavior:'smooth'})" 
+             class="absolute bottom-10 left-1/2 flex flex-col items-center cursor-pointer">
+            <div class="text-[10px] tracking-[2px] text-white/40 mb-1">SCROLL</div>
+            <i class="fa-solid fa-chevron-down text-xl animate-bounce"></i>
+        </div>
+    </header>
+
+    <main id="content-start" class="max-w-screen-2xl mx-auto relative z-10 -mt-20">
+        
+        <!-- ROW 1: TRENDING -->
+        <section class="px-8 md:px-14 mb-12">
+            <div class="flex items-end justify-between mb-4">
+                <h2 onclick="fakeRowClick()" 
+                    class="text-2xl font-semibold flex items-center gap-x-3 group">
+                    <span>Trending Now</span> 
+                    <span class="text-xs bg-red-600 text-white px-2 py-px rounded-sm text-[10px] font-bold tracking-wider hidden group-hover:inline">WORLDWIDE</span>
+                </h2>
+                <a onclick="fakeRowClick()" 
+                   class="flex items-center text-xs gap-x-1 text-white/60 hover:text-white">
+                    <span>Explore more</span>
+                    <i class="fa-solid fa-arrow-right text-xs"></i>
+                </a>
+            </div>
+            
+            <div id="row-trending" 
+                 class="scroll-row flex gap-3 overflow-x-auto pb-8 snap-x">
+                <!-- JS populated -->
+            </div>
+        </section>
+        
+        <!-- ROW 2: CONTINUE WATCHING -->
+        <section class="px-8 md:px-14 mb-12">
+            <div class="flex items-end justify-between mb-4">
+                <h2 class="text-2xl font-semibold">Continue Watching for Alex</h2>
+            </div>
+            
+            <div id="row-continue" 
+                 class="scroll-row flex gap-3 overflow-x-auto pb-8 snap-x">
+                <!-- JS populated -->
+            </div>
+        </section>
+        
+        <!-- ROW 3: TOP 10 -->
+        <section class="px-8 md:px-14 mb-12">
+            <div class="flex items-end justify-between mb-4">
+                <h2 class="text-2xl font-semibold flex items-center gap-x-2">
+                    <span class="text-red-500">Top 10</span> 
+                    <span class="text-zinc-400 text-lg">in the US Today</span>
+                </h2>
+            </div>
+            
+            <div id="row-top10" 
+                 class="scroll-row flex gap-3 overflow-x-auto pb-8 snap-x">
+                <!-- JS populated -->
+            </div>
+        </section>
+        
+        <!-- ROW 4: POPULAR TV SHOWS -->
+        <section class="px-8 md:px-14 mb-12">
+            <div class="flex items-end justify-between mb-4">
+                <h2 class="text-2xl font-semibold">Popular TV Shows</h2>
+            </div>
+            
+            <div id="row-tv" 
+                 class="scroll-row flex gap-3 overflow-x-auto pb-8 snap-x">
+                <!-- JS populated -->
+            </div>
+        </section>
+        
+        <!-- ROW 5: ACTION MOVIES -->
+        <section class="px-8 md:px-14 mb-12">
+            <div class="flex items-end justify-between mb-4">
+                <h2 class="text-2xl font-semibold">Explosive Action</h2>
+            </div>
+            
+            <div id="row-action" 
+                 class="scroll-row flex gap-3 overflow-x-auto pb-8 snap-x">
+                <!-- JS populated -->
+            </div>
+        </section>
+        
+        <!-- PREVIEW BANNER -->
+        <div class="mx-8 md:mx-14 my-16 bg-zinc-900 rounded-3xl p-1">
+            <div class="bg-zinc-800 rounded-3xl px-8 py-7 flex flex-col md:flex-row items-center gap-8">
+                <div class="flex-1">
+                    <div class="uppercase text-xs tracking-widest text-red-500 font-medium">COMING MARCH 15</div>
+                    <div class="text-4xl font-semibold mt-2">THE PENGUIN</div>
+                    <div class="text-white/70 mt-4 max-w-xs">
+                        The rise of Oswald Cobblepot in Gotham's criminal underworld.
+                    </div>
+                    <button onclick="fakePreviewClick()" 
+                            class="mt-8 px-7 py-3 border border-white rounded-full text-sm inline-flex items-center gap-x-2 hover:bg-white hover:text-black transition-colors">
+                        <i class="fa-solid fa-bell"></i>
+                        <span>GET REMINDER</span>
+                    </button>
+                </div>
+                <div class="w-60 h-60 md:w-72 md:h-72 flex-shrink-0 relative">
+                    <img src="https://picsum.photos/id/201/600/600" 
+                         class="rounded-3xl shadow-2xl object-cover w-full h-full">
+                    <div class="absolute -top-4 -right-4 bg-black px-5 py-2 rounded-2xl text-xs font-medium flex items-center gap-x-2 shadow-inner">
+                        <i class="fa-solid fa-tv text-red-500"></i>
+                        <span>TV-MA</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ROW 6: COMEDY -->
+        <section class="px-8 md:px-14 mb-20">
+            <div class="flex items-end justify-between mb-4">
+                <h2 class="text-2xl font-semibold">Laugh Out Loud</h2>
+            </div>
+            
+            <div id="row-comedy" 
+                 class="scroll-row flex gap-3 overflow-x-auto pb-8 snap-x">
+                <!-- JS populated -->
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-black py-16 border-t border-white/5">
+        <div class="max-w-screen-2xl mx-auto px-8 md:px-14">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-xs">
+                <div class="space-y-4">
+                    <div class="text-white/60">Questions? Call 1-844-505-2993</div>
+                    <div class="space-y-3">
+                        <div class="cursor-pointer hover:underline">FAQ</div>
+                        <div class="cursor-pointer hover:underline">Help Center</div>
+                        <div class="cursor-pointer hover:underline">Profile</div>
+                        <div class="cursor-pointer hover:underline">Media Center</div>
+                    </div>
+                </div>
+                <div class="space-y-4">
+                    <div class="space-y-3">
+                        <div class="cursor-pointer hover:underline">Investor Relations</div>
+                        <div class="cursor-pointer hover:underline">Jobs</div>
+                        <div class="cursor-pointer hover:underline">More Watch</div>
+                        <div class="cursor-pointer hover:underline">Terms of Use</div>
+                    </div>
+                </div>
+                <div class="space-y-4">
+                    <div class="space-y-3">
+                        <div class="cursor-pointer hover:underline">Privacy</div>
+                        <div class="cursor-pointer hover:underline">Cookie Preferences</div>
+                        <div class="cursor-pointer hover:underline">Corporate Information</div>
+                    </div>
+                </div>
+                <div>
+                    <div onclick="window.scrollTo({top: 0, behavior: 'smooth'})" 
+                         class="flex items-center justify-center border border-white/30 hover:border-white/60 transition-colors w-10 h-10 rounded-full cursor-pointer">
+                        <i class="fa-solid fa-arrow-up text-lg"></i>
+                    </div>
+                    <div class="mt-8 text-[10px] text-white/40">
+                        NetMirror - The Son of Netflix.<br>
+                        Built as a love letter to Netflix.
+                    </div>
+                </div>
+            </div>
+            
+            <!-- language -->
+            <div class="mt-16 flex items-center gap-x-2 text-xs text-white/40">
+                <i class="fa-solid fa-globe"></i>
+                <span>English</span>
+            </div>
+            
+            <div class="mt-4 text-[10px] text-white/30">
+                © 2025 NetMirror Inc. All rights reserved. 
+            </div>
+        </div>
+    </footer>
+
+    <!-- CONTENT MODAL -->
+    <div onclick="if(event.target.id==='modal-backdrop') closeModal()" 
+         id="modal-backdrop"
+         class="hidden fixed inset-0 bg-black/80 z-[999] flex items-center justify-center">
+        
+        <div onclick="event.stopImmediatePropagation()" 
+             class="modal-content bg-zinc-900 w-full max-w-4xl mx-4 rounded-3xl overflow-hidden">
+            
+            <!-- modal header image -->
+            <div id="modal-image" 
+                 class="h-96 bg-cover bg-center relative">
+                
+                <!-- gradient overlay -->
+                <div class="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-zinc-900"></div>
+                
+                <!-- close button -->
+                <button onclick="closeModal()" 
+                        class="absolute top-6 right-6 bg-black/70 hover:bg-black w-9 h-9 flex items-center justify-center rounded-full transition-colors">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+                
+                <!-- play button floating -->
+                <div onclick="playVideo()" 
+                     class="absolute bottom-10 left-10 bg-white text-black rounded-2xl flex items-center gap-x-4 px-6 py-4 cursor-pointer hover:scale-105 transition-transform">
+                    <i class="fa-solid fa-play ml-1"></i>
+                    <div>
+                        <div class="font-semibold text-sm">Play Trailer</div>
+                    </div>
+                </div>
+                
+                <!-- maturity rating -->
+                <div id="modal-rating" 
+                     class="absolute top-8 left-8 text-xs font-bold bg-black/70 px-4 py-1 rounded">
+                </div>
+            </div>
+            
+            <div class="px-10 pb-10">
+                <div class="flex justify-between items-start -mt-5">
+                    <!-- title -->
+                    <div id="modal-title" 
+                         class="text-4xl font-bold"></div>
+                    
+                    <!-- meta info -->
+                    <div class="flex items-center gap-x-4 text-sm mt-2">
+                        <div id="modal-year" class="font-medium"></div>
+                        <div id="modal-duration" class="font-medium"></div>
+                    </div>
+                </div>
+                
+                <!-- description -->
+                <div id="modal-desc" class="mt-6 text-white/70 leading-relaxed max-w-prose">
+                </div>
+                
+                <!-- cast -->
+                <div class="mt-8">
+                    <div class="text-xs uppercase text-white/40 mb-2 tracking-wider">Cast</div>
+                    <div id="modal-cast" class="text-sm text-white/80">
+                    </div>
+                </div>
+                
+                <!-- tags -->
+                <div id="modal-tags" class="flex gap-3 mt-8 text-xs">
+                    <!-- JS populated -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MINI PROFILE MENU -->
+    <div id="profile-menu" 
+         onclick="if(event.target.id==='profile-menu') toggleProfileMenu()" 
+         class="hidden fixed top-16 right-8 bg-zinc-900 rounded-3xl shadow-2xl py-2 w-56 z-[9999] text-sm">
+        <div class="px-5 py-4 hover:bg-white/10 cursor-pointer flex gap-x-3 items-center">
+            <div class="w-8 h-8 bg-blue-300 rounded-full overflow-hidden">
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSCSpcH2Lcvx2mR9TxW-WPrQrvU_86nBeVPRw&s" class="object-cover">
+            </div>
+            <div>Breaking Bad</div>
+        </div>
+        <div class="h-px bg-white/10 my-1"></div>
+        <div class="px-6 py-3 hover:bg-white/10 cursor-pointer flex items-center gap-x-4">
+            <i class="fa-solid fa-user text-lg w-5"></i>
+            <span>User Info</span>
+        </div>
+        <div class="px-6 py-3 hover:bg-white/10 cursor-pointer flex items-center gap-x-4">
+            <i class="fa-solid fa-gear text-lg w-5"></i>
+            <span>Urr Acc</span>
+        </div>
+        <div class="px-6 py-3 hover:bg-white/10 cursor-pointer flex items-center gap-x-4">
+            <i class="fa-solid fa-question-circle text-lg w-5"></i>
+            <span>Contact Us Center</span>
+        </div>
+        <div class="h-px bg-white/10 my-1"></div>
+        <div onclick="logout()" 
+             class="px-6 py-3 hover:bg-white/10 cursor-pointer text-center text-red-400">
+            Get out of NetMirror
+        </div>
+    </div>
+
+    <script>
+        // Tailwind script run
+        function initializeTailwind() {
+            // Already initialized via CDN
+        }
+        
+        // Sample content data
+        let allContent = [
+            {
+                id: 1,
+                title: "Stranger Things",
+                image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTT55zX9-a2zeiwQRVNPUXSfjaVUC1HYItCZg&s",
+                type: "Series",
+                year: 2025,
+                duration: "2h",
+                desc: "Paul Atreides unites with Chani and the Fremen people of Arrakis while seeking revenge against his enemies. A mythic journey unfolds as war comes to the entire universe.",
+                genres: ["Sci-Fi", "Adventure"],
+                cast: "Will Byer, Dustin, Mike Wheeler, Steve Haringston"
+            },
+            {
+                id: 2,
+                title: "House of the Dragon",
+                image: "https://picsum.photos/id/29/300/420",
+                type: "show",
+                year: 2024,
+                rating: "TV-MA",
+                duration: "S2",
+                desc: "The Targaryen civil war that took place about 200 years before events portrayed in 'Game of Thrones'.",
+                genres: ["Fantasy", "Drama"],
+                cast: "Matt Smith, Emma D'Arcy, Milly Alcock"
+            },
+            {
+                id: 3,
+                title: "Challengers",
+                image: "https://picsum.photos/id/160/300/420",
+                type: "movie",
+                year: 2024,
+                rating: "R",
+                duration: "2h 11m",
+                desc: "Tashi Duncan, once a tennis prodigy turned coach, turns her husband into a champion.",
+                genres: ["Romance", "Sport"],
+                cast: "Zendaya, Mike Faist, Josh O'Connor"
+            },
+            {
+                id: 4,
+                title: "The Bear",
+                image: "https://picsum.photos/id/201/300/420",
+                type: "show",
+                year: 2023,
+                rating: "TV-MA",
+                duration: "S3",
+                desc: "A young chef from the fine dining world comes home to Chicago to run his family sandwich shop.",
+                genres: ["Comedy", "Drama"],
+                cast: "Jeremy Allen White, Ayo Edebiri"
+            },
+            {
+                id: 5,
+                title: "Furiosa: A Mad Max Saga",
+                image: "https://picsum.photos/id/251/300/420",
+                type: "movie",
+                year: 2024,
+                rating: "R",
+                duration: "2h 28m",
+                desc: "The origin story of renegade warrior Furiosa before her encounter with Mad Max.",
+                genres: ["Action", "Sci-Fi"],
+                cast: "Anya Taylor-Joy, Chris Hemsworth"
+            },
+            {
+                id: 6,
+                title: "Shogun",
+                image: "https://picsum.photos/id/30/300/420",
+                type: "show",
+                year: 2024,
+                rating: "TV-MA",
+                duration: "S1",
+                desc: "An English navigator becomes both a vassal and a legend to the powerful Lord Toranaga.",
+                genres: ["Drama", "History"],
+                cast: "Hiroyuki Sanada, Anna Sawai"
+            },
+            {
+                id: 7,
+                title: "Kingdom of the Planet of the Apes",
+                image: "https://picsum.photos/id/201/300/420",
+                type: "movie",
+                year: 2024,
+                rating: "PG-13",
+                duration: "2h 25m",
+                desc: "Many years after the reign of Caesar, an ape hunter embarks on a journey.",
+                genres: ["Sci-Fi", "Action"],
+                cast: "Freya Allan, Owen Teague"
+            },
+            {
+                id: 8,
+                title: "Fallout",
+                image: "https://picsum.photos/id/316/300/420",
+                type: "show",
+                year: 2024,
+                rating: "TV-MA",
+                duration: "S1",
+                desc: "In a future where mankind has nuked the surface of the planet, a young woman journeys across the ruins.",
+                genres: ["Sci-Fi", "Action"],
+                cast: "Ella Purnell, Aaron Moten"
+            },
+            {
+                id: 9,
+                title: "Hit Man",
+                image: "https://picsum.photos/id/340/300/420",
+                type: "movie",
+                year: 2024,
+                rating: "R",
+                duration: "1h 55m",
+                desc: "A professor moonlighting as a hit man for a local mob casually agrees to kill a man's wife.",
+                genres: ["Comedy", "Crime"],
+                cast: "Glen Powell, Adria Arjona"
+            },
+            {
+                id: 10,
+                title: "The Gentlemen",
+                image: "https://picsum.photos/id/366/300/420",
+                type: "show",
+                year: 2024,
+                rating: "TV-MA",
+                duration: "S1",
+                desc: "Eddie Horniman takes over his family estate and discovers it is part of a weed empire.",
+                genres: ["Crime", "Comedy"],
+                cast: "Theo James, Kaya Scodelario"
+            },
+            {
+                id: 11,
+                title: "Monkey Man",
+                image: "https://picsum.photos/id/29/300/420",
+                type: "movie",
+                year: 2024,
+                rating: "R",
+                duration: "2h 1m",
+                desc: "An anonymous young boxer in India sets out on a quest for revenge.",
+                genres: ["Action", "Thriller"],
+                cast: "Dev Patel, Pitobash"
+            },
+            {
+                id: 12,
+                title: "Baby Reindeer",
+                image: "https://picsum.photos/id/48/300/420",
+                type: "show",
+                year: 2024,
+                rating: "TV-MA",
+                duration: "S1",
+                desc: "When a struggling comedian shows one person kindness, he unleashes a storm on his life.",
+                genres: ["Drama", "Thriller"],
+                cast: "Richard Gadd, Jessica Gunning"
+            }
+        ]
+        
+        // Current featured
+        let featuredIndex = 0
+        
+        function renderCards(containerId, items, showBadge = false) {
+            const container = document.getElementById(containerId)
+            if (!container) return
+            
+            container.innerHTML = ''
+            
+            items.forEach((item, index) => {
+                const cardHTML = `
+                <div onclick="showContentModal(${item.id})" 
+                     class="card group min-w-[160px] md:min-w-[200px] cursor-pointer snap-start">
+                    <div class="poster-container rounded-xl overflow-hidden border border-transparent group-hover:border-white/30 shadow-inner">
+                        ${showBadge && index < 3 ? 
+                            `<div class="top-10-badge text-[10px]">TOP ${index + 1}</div>` : ''}
+                        <img src="${item.image}" 
+                             class="card-img w-full aspect-[9/13] object-cover" alt="${item.title}">
+                    </div>
+                    <div class="mt-3 px-1 flex items-baseline gap-x-2">
+                        <div class="text-xs text-white/70">${item.year}</div>
+                        <div class="text-[10px] px-2 py-px bg-white/10 text-white/60 rounded">${item.rating}</div>
+                    </div>
+                    <div class="font-medium text-base leading-none mt-1 line-clamp-2">${item.title}</div>
+                </div>`
+                
+                container.innerHTML += cardHTML
+            })
+        }
+        
+        function populateRows() {
+            // Trending
+            renderCards('row-trending', allContent.slice(0, 8))
+            
+            // Continue watching (random slice)
+            const continueItems = [...allContent].sort(() => 0.5 - Math.random()).slice(0, 6)
+            renderCards('row-continue', continueItems)
+            
+            // Top 10
+            renderCards('row-top10', allContent.slice(2, 9), true)
+            
+            // TV shows
+            const tvItems = allContent.filter(item => item.type === 'show')
+            renderCards('row-tv', tvItems)
+            
+            // Action
+            renderCards('row-action', allContent.slice(4, 10))
+            
+            // Comedy
+            const comedySlice = [...allContent].reverse().slice(0, 7)
+            renderCards('row-comedy', comedySlice)
+        }
+        
+        function showContentModal(id) {
+            const item = allContent.find(c => c.id === id)
+            if (!item) return
+            
+            // Fill modal
+            document.getElementById('modal-image').style.backgroundImage = `url('${item.image}')`
+            document.getElementById('modal-title').textContent = item.title
+            document.getElementById('modal-year').innerHTML = `
+                <span class="text-emerald-400">${item.rating}</span>
+                <span class="mx-4 text-white/30">•</span>
+                ${item.year}
+            `
+            document.getElementById('modal-duration').textContent = item.duration
+            document.getElementById('modal-desc').textContent = item.desc
+            document.getElementById('modal-cast').innerHTML = `
+                <span class="text-white/40">Starring: </span>${item.cast}
+            `
+            // tags
+            const tagsContainer = document.getElementById('modal-tags')
+            tagsContainer.innerHTML = ''
+            
+            item.genres.forEach(genre => {
+                const pill = document.createElement('div')
+                pill.className = 'px-5 py-2 bg-white/10 text-xs rounded-3xl'
+                pill.textContent = genre
+                tagsContainer.append(pill)
+            })
+            
+            // show modal
+            const modal = document.getElementById('modal-backdrop')
+            modal.classList.remove('hidden')
+            modal.classList.add('flex')
+            
+            // disable scroll on body
+            document.body.style.overflow = 'hidden'
+        }
+        
+        function closeModal() {
+            const modal = document.getElementById('modal-backdrop')
+            modal.classList.add('hidden')
+            modal.classList.remove('flex')
+            document.body.style.overflow = 'visible'
+        }
+        
+        function toggleSearch() {
+            const overlay = document.getElementById('search-overlay')
+            const input = document.getElementById('search-input')
+            
+            if (overlay.classList.contains('hidden')) {
+                overlay.classList.remove('hidden')
+                overlay.classList.add('flex')
+                setTimeout(() => {
+                    input.focus()
+                }, 300)
+            } else {
+                overlay.classList.add('hidden')
+                overlay.classList.remove('flex')
+            }
+        }
+        
+        function handleSearch(e) {
+            if (e.key === "Enter") {
+                const query = document.getElementById('search-input').value.toLowerCase().trim()
+                if (!query) return
+                
+                const filtered = allContent.filter(item => 
+                    item.title.toLowerCase().includes(query)
+                )
+                
+                const resultsContainer = document.getElementById('search-results')
+                resultsContainer.innerHTML = ''
+                
+                if (filtered.length === 0) {
+                    resultsContainer.innerHTML = `
+                        <div class="px-6 py-8 text-center">
+                            <i class="fa-solid fa-face-frown text-4xl text-white/30"></i>
+                            <div class="mt-6 text-white/60">No matches found for <span class="font-semibold">'${query}'</span></div>
+                        </div>
+                    `
+                    return
+                }
+                
+                let html = `<div class="grid grid-cols-2 gap-4">`
+                
+                filtered.forEach(item => {
+                    html += `
+                    <div onclick="selectSearchResult(${item.id});" class="flex gap-x-4 cursor-pointer hover:bg-white/5 p-2 rounded-2xl">
+                        <img src="${item.image}" class="w-16 h-20 object-cover rounded-lg">
+                        <div class="flex-1">
+                            <div class="font-semibold">${item.title}</div>
+                            <div class="text-xs text-white/40">${item.year} • ${item.type}</div>
+                            <div class="text-xs mt-4 line-clamp-2 text-white/70">${item.desc.substring(0, 75)}...</div>
+                        </div>
+                    </div>`
+                })
+                
+                html += `</div>`
+                resultsContainer.innerHTML = html
+            }
+        }
+        
+        function selectSearchResult(id) {
+            toggleSearch()
+            setTimeout(() => {
+                showContentModal(id)
+            }, 600)
+        }
+        
+        function toggleProfileMenu() {
+            const menu = document.getElementById('profile-menu')
+            menu.classList.toggle('hidden')
+        }
+        
+        function logoutDemo() {
+            const logoutMsg = document.createElement('div')
+            logoutMsg.style.cssText = 'position:fixed;bottom:40px;left:50%;transform:translateX(-50%);background:#111; color:#ddd;padding:16px 28px;border-radius:9999px;font-size:13px;box-shadow: 0 25px 50px -12px rgb(0 0 0);'
+            logoutMsg.innerHTML = `👋 You've been signed out (demo)`
+            document.body.appendChild(logoutMsg)
+            
+            setTimeout(() => {
+                logoutMsg.style.transitionDuration = '400ms'
+                logoutMsg.style.opacity = 0
+                setTimeout(() => logoutMsg.remove(), 400)
+            }, 2100)
+            
+            toggleProfileMenu()
+        }
+        
+        function playFeatured() {
+            const toast = document.createElement('div')
+            toast.style.cssText = `
+                position: fixed; 
+                bottom: 40px; 
+                left: 50%; 
+                transform: translateX(-50%);
+                background: #e50914;
+                color: white;
+                padding: 14px 32px;
+                border-radius: 9999px;
+                font-weight: 600;
+                box-shadow: 0 10px 15px -3px rgb(229 9 20);
+                z-index: 99999;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+            `
+            toast.innerHTML = `
+                <i class="fa-solid fa-play"></i>
+                <span>Launching player...</span>
+            `
+            document.body.appendChild(toast)
+            
+            setTimeout(() => {
+                toast.remove()
+            }, 2000)
+        }
+        
+        function playVideo() {
+            closeModal()
+            const toast = document.createElement('div')
+            toast.style.cssText = `
+                position: fixed; 
+                top: 50%; 
+                left: 50%; 
+                transform: translate(-50%, -50%);
+                background: rgba(0,0,0,0.85);
+                color: #fff;
+                padding: 60px 80px;
+                border-radius: 16px;
+                text-align: center;
+                font-size: 22px;
+                box-shadow: 0 0 0 12px rgb(229 9 20 / 30%);
+                animation: pulse 1.5s infinite;
+            `
+            toast.innerHTML = `
+                <div class="flex justify-center mb-6">
+                    <i onclick="this.closest('div').remove()" class="fa-solid fa-xmark text-5xl absolute top-6 right-6 cursor-pointer"></i>
+                    <div class="w-28 h-28 rounded-2xl bg-red-600 flex items-center justify-center">
+                        <i class="fa-solid fa-play text-6xl ml-2"></i>
+                    </div>
+                </div>
+                <div class="font-medium text-3xl tracking-tighter">NOW PLAYING</div>
+                <div class="text-xs mt-1 opacity-40">DEMO TRAILER</div>
+            `
+            document.body.appendChild(toast)
+            
+            // auto dismiss after 3s
+            setTimeout(() => {
+                if (toast.parentElement) toast.remove()
+            }, 3200)
+        }
+        
+        function showMoreInfo() {
+            // show the first item as demo
+            showContentModal(1)
+        }
+        
+        function fakeRowClick() {
+            const toast = document.createElement('div')
+            toast.textContent = '📽️  Opening category view...'
+            toast.style.cssText = 'position:fixed;bottom:80px;right:40px;background:#222;color:#ccc;padding:10px 22px;border-radius:9999px;font-size:13px;'
+            document.body.append(toast)
+            setTimeout(() => toast.remove(), 1400)
+        }
+        
+        function fakePreviewClick() {
+            const notif = document.createElement('div')
+            notif.style.cssText = 'position:fixed;top:100px;right:40px;background:#111;border:3px solid #e50914;color:#fff;padding:20px 24px;border-radius:9999px;box-shadow: 25px 30px 40px -10px rgb(0 0 0);'
+            notif.innerHTML = `
+                <div class="flex items-center gap-x-3">
+                    <span class="text-xl">🛎️</span> 
+                    <div>
+                        <div class="font-semibold">Reminder set!</div>
+                        <div class="text-xs text-white/60">March 15th • The Penguin</div>
+                    </div>
+                </div>
+            `
+            document.body.appendChild(notif)
+            
+            setTimeout(() => {
+                notif.style.transition = 'all 0.4s cubic-bezier(0.4,0,1,1)'
+                notif.style.opacity = '0'
+                notif.style.transform = 'translateY(-20px)'
+                setTimeout(() => notif.remove(), 400)
+            }, 2500)
+        }
+        
+        function switchTab(n) {
+            // simple demo - just flash red on clicked
+            const tabs = document.querySelectorAll('.nav-link')
+            tabs.forEach(tab => tab.classList.remove('text-white'))
+            
+            if (document.getElementById(`tab-${n}`)) {
+                document.getElementById(`tab-${n}`).classList.add('text-white')
+            }
+            
+            // scroll to top smoothly
+            window.scrollTo({
+                top: 300,
+                behavior: "smooth"
+            })
+            
+            // demo toast
+            if (n !== 0) {
+                const t = document.createElement('div')
+                t.style.cssText = "position:fixed;bottom:30px;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:1px;background:#e50914;padding:6px 18px;border-radius:99px;color:white;"
+                t.textContent = "FILTER APPLIED (demo)"
+                document.body.appendChild(t)
+                setTimeout(() => t.remove(), 1200)
+            }
+        }
+        
+        // Keyboard shortcuts
+        function handleKeys(e) {
+            if (e.metaKey && e.key === "k") {
+                e.preventDefault()
+                toggleSearch()
+            }
+            
+            if (e.key === "Escape") {
+                const modal = document.getElementById('modal-backdrop')
+                const search = document.getElementById('search-overlay')
+                
+                if (!modal.classList.contains('hidden')) {
+                    closeModal()
+                } else if (!search.classList.contains('hidden')) {
+                    toggleSearch()
+                }
+            }
+        }
+        
+        // Random hero rotator
+        function rotateFeatured() {
+            featuredIndex = (featuredIndex + 1) % allContent.length
+            const item = allContent[featuredIndex]
+            
+            // Only rotate if different
+            if (Math.random() > 0.7) {
+                const heroTitle = document.getElementById('hero-title')
+                const heroDesc = document.getElementById('hero-desc')
+                
+                heroTitle.style.transitionDuration = '800ms'
+                heroTitle.style.opacity = 0
+                
+                setTimeout(() => {
+                    heroTitle.textContent = item.title.toUpperCase()
+                    heroDesc.textContent = item.desc.substring(0, 120) + '...'
+                    heroTitle.style.opacity = 1
+                }, 400)
+            }
+        }
+        
+        // Initialize everything
+        function initialize() {
+            // Tailwind ready
+            initializeTailwind()
+            
+            // Populate all horizontal rows
+            populateRows()
+            
+            // Keyboard listener
+            document.addEventListener('keydown', handleKeys)
+            
+            // Click anywhere closes profile menu
+            document.addEventListener('click', function(e) {
+                const menu = document.getElementById('profile-menu')
+                if (!e.target.closest('#profile-menu') && !e.target.closest('[onclick="toggleProfileMenu()"]')) {
+                    menu.classList.add('hidden')
+                }
+            })
+            
+            // Auto rotate featured title every 7s
+            setInterval(() => {
+                rotateFeatured()
+            }, 7000)
+            
+            // Demo notification once
+            setTimeout(() => {
+                const demoNote = document.createElement('div')
+                demoNote.style.position = 'fixed'
+                demoNote.style.bottom = '100px'
+                demoNote.style.left = '40px'
+                demoNote.style.backgroundColor = '#111'
+                demoNote.style.color = '#ccc'
+                demoNote.style.fontSize = '10px'
+                demoNote.style.padding = '6px 14px'
+                demoNote.style.borderRadius = '20px'
+                demoNote.style.opacity = '0.8'
+                demoNote.style.zIndex = '999'
+                demoNote.style.display = 'flex'
+                demoNote.style.alignItems = 'center'
+                demoNote.style.gap = '6px'
+                demoNote.innerHTML = `
+                    <span class="text-red-500">●</span> 
+                    <span>NETMIRROR</span>
+                `
+                document.body.appendChild(demoNote)
+                
+                setTimeout(() => {
+                    demoNote.style.transition = 'all .6s ease'
+                    demoNote.style.transform = 'translateY(30px)'
+                    demoNote.style.opacity = 0
+                    setTimeout(() => demoNote.remove(), 800)
+                }, 2800)
+            }, 2100)
+            
+            // Make hero image brighter on load
+            console.log('%c✅ NetMirror ready. Enjoy the demo!', 'font-family:monospace;color:#e50914;font-size:10px')
+        }
+        
+        // Boot app
+        window.onload = initialize
+    </script>
+</body>
+</html>
